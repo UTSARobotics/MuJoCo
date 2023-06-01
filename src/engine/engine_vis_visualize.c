@@ -48,7 +48,7 @@ static void f2f(float* dest, const float* src, int n) {
 static void makeLabel(const mjModel* m, mjtObj type, int id, char* label) {
   const char* typestr = mju_type2Str(type);
   const char* namestr = mj_id2name(m, type, id);
-  char txt[100];
+  char txt[99];
 
   // copy existing name or make numeric name
   if (namestr) {
