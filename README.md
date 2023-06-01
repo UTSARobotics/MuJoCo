@@ -3,6 +3,12 @@
 
 Hopefully, we can de-bloat this software, improve performance for the cases we care about, and add GPU-acceleration.
 
+- [ ] Static lib output
+- [ ] Fix build system
+- [ ] Vendor deps
+- [ ] Remove unnecessary parts
+
+
 ## Parts of original README:
 
 
