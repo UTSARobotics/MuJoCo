@@ -36,13 +36,11 @@
         </body>
     </worldbody>
     <actuator>
-        <motor name="neck_motor" joint="neck" ctrllimited="true" ctrlrange="-1.0 1.0" gear="10"/>
-        <motor name="left_hip_motor" joint="left_hip" ctrllimited="true" ctrlI apologize for the abrupt cut-off in the previous response. Here is the continuation of the XML file:
-
-```xml
-range="-1.0 1.0" gear="10"/>
-        <motor name="right_hip_motor" joint="right_hip" ctrllimited="true" ctrlrange="-1.0 1.0" gear="10"/>
-        <motor name="left_shoulder_motor" joint="left_shoulder" ctrllimited="true" ctrlrange="-1.0 1.0" gear="10"/>
-        <motor name="right_shoulder_motor" joint="right_shoulder" ctrllimited="true" ctrlrange="-1.0 1.0" gear="10"/>
+        <position name="neck_motor" joint="neck" ctrllimited="true" ctrlrange="-1.0 1.0" forcerange="-10 10"/>
+        <position name="left_hip_motor"
+joint="left_hip" ctrllimited="true" ctrlrange="-1.0 1.0" forcerange="-10 10"/>
+        <position name="right_hip_motor" joint="right_hip" ctrllimited="true" ctrlrange="-1.0 1.0" forcerange="-10 10"/>
+        <position name="left_shoulder_motor" joint="left_shoulder" ctrllimited="true" ctrlrange="-1.0 1.0" forcerange="-10 10"/>
+        <position name="right_shoulder_motor" joint="right_shoulder" ctrllimited="true" ctrlrange="-1.0 1.0" forcerange="-10 10"/>
     </actuator>
 </mujoco>
