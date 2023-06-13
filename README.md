@@ -7,7 +7,7 @@ Hopefully, we can de-bloat this software, improve performance for the cases we c
 - [ ] Fix build system
 - [ ] Vendor deps
 - [ ] Remove unnecessary parts
-
+- [ ] Port rendering to Vulkan
 
 ## Parts of original README:
 
