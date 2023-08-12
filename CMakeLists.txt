@@ -35,7 +35,7 @@ project(
 
 enable_language(C)
 enable_language(CXX)
-
+list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}")
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 
 option(MUJOCO_BUILD_EXAMPLES "Build samples for MuJoCo" ON)
