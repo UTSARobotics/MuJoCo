@@ -12,8 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-include(FindOrFetch)
-
 if(SIMULATE_STANDALONE)
   # If standalone, by default look for MuJoCo binary version.
   set(DEFAULT_USE_SYSTEM_MUJOCO ON)
@@ -42,22 +40,6 @@ set(MUJOCO_BUILD_TESTS OFF)
 set(MUJOCO_BUILD_PYTHON OFF)
 set(MUJOCO_TEST_PYTHON_UTIL OFF)
 
-findorfetch(
-  USE_SYSTEM_PACKAGE
-  MUJOCO_SIMULATE_USE_SYSTEM_MUJOCO
-  PACKAGE_NAME
-  mujoco
-  LIBRARY_NAME
-  mujoco
-  GIT_REPO
-  https://github.com/deepmind/mujoco.git
-  GIT_TAG
-  main
-  TARGETS
-  mujoco
-  EXCLUDE_FROM_ALL
-)
-
 option(MUJOCO_EXTRAS_STATIC_GLFW
        "Link MuJoCo sample apps and simulate libraries against GLFW statically." ON
 )
@@ -75,7 +57,6 @@ set(GLFW_BUILD_DOCS OFF)
 set(GLFW_INSTALL OFF)
 
 add_subdirectory("${CMAKE_SOURCE_DIR}/dependencies/glfw3" "${CMAKE_BINARY_DIR}/_deps/glfw3")
-
 
 if(MUJOCO_EXTRAS_STATIC_GLFW)
   set(BUILD_SHARED_LIBS

@@ -19,13 +19,20 @@ set(BUILD_SHARED_LIBS
     CACHE INTERNAL "Build SHARED libraries"
 )
 
+# lodepng is non-cmake; manually add target
 set(lodepng_SOURCE_DIR ${CMAKE_SOURCE_DIR}/dependencies/lodepng)
 set(LODEPNG_SRCS ${lodepng_SOURCE_DIR}/lodepng.cpp)
 set(LODEPNG_HEADERS ${lodepng_SOURCE_DIR}/lodepng.h)
 add_library(lodepng STATIC ${LODEPNG_HEADERS} ${LODEPNG_SRCS})
 target_compile_options(lodepng PRIVATE ${MUJOCO_MACOS_COMPILE_OPTIONS})
 target_link_options(lodepng PRIVATE ${MUJOCO_MACOS_LINK_OPTIONS})
-target_include_directories(lodepng PUBLIC ${lodepng_SOURCE_DIR})
+
+install(FILES ${LODEPNG_HEADERS}
+        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+
+target_include_directories(lodepng PUBLIC
+    $<BUILD_INTERFACE:${lodepng_SOURCE_DIR}>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
 set(QHULL_ENABLE_TESTING OFF)
 add_subdirectory("${CMAKE_SOURCE_DIR}/dependencies/qhull" "${CMAKE_BINARY_DIR}/_deps/qhull")
