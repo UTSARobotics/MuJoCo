@@ -98,10 +98,6 @@ typedef struct mjpPlugin_ mjpPlugin;
 
 #if defined(__has_attribute)
 
-  #if __has_attribute(constructor)
-    #define mjPLUGIN_LIB_INIT __attribute__((constructor)) static void _mjplugin_init(void)
-  #endif  // __has_attribute(constructor)
-
 #elif defined(_MSC_VER)
 
   #ifndef mjDLLMAIN
@@ -115,18 +111,6 @@ typedef struct mjpPlugin_ mjpPlugin;
       #define mjEXTERNC
     #endif  // defined(__cplusplus)
   #endif  // !defined(mjEXTERNC)
-
-  // NOLINTBEGIN(runtime/int)
-  #define mjPLUGIN_LIB_INIT                                                                 \
-    static void _mjplugin_dllmain(void);                                                    \
-    mjEXTERNC int __stdcall mjDLLMAIN(void* hinst, unsigned long reason, void* reserved) {  \
-      if (reason == 1) {                                                                    \
-        _mjplugin_dllmain();                                                                \
-      }                                                                                     \
-      return 1;                                                                             \
-    }                                                                                       \
-    static void _mjplugin_dllmain(void)
-  // NOLINTEND(runtime/int)
 
 #endif  // defined(_MSC_VER)
 
