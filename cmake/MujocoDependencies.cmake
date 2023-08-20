@@ -20,7 +20,7 @@ set(BUILD_SHARED_LIBS
 )
 
 # lodepng is non-cmake; manually add target
-set(lodepng_SOURCE_DIR ${CMAKE_SOURCE_DIR}/dependencies/lodepng)
+set(lodepng_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/dependencies/lodepng)
 set(LODEPNG_SRCS ${lodepng_SOURCE_DIR}/lodepng.cpp)
 set(LODEPNG_HEADERS ${lodepng_SOURCE_DIR}/lodepng.h)
 add_library(lodepng STATIC ${LODEPNG_HEADERS} ${LODEPNG_SRCS})
@@ -35,7 +35,7 @@ target_include_directories(lodepng PUBLIC
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
 set(QHULL_ENABLE_TESTING OFF)
-add_subdirectory("${CMAKE_SOURCE_DIR}/dependencies/qhull" "${CMAKE_BINARY_DIR}/_deps/qhull")
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/qhull" "${CMAKE_BINARY_DIR}/_deps/qhull")
 
 # MuJoCo includes a file from libqhull_r which is not exported by the qhull include directories.
 # Add it to the target.
@@ -47,15 +47,15 @@ target_compile_options(qhullstatic_r PRIVATE ${MUJOCO_MACOS_COMPILE_OPTIONS})
 target_link_options(qhullstatic_r PRIVATE ${MUJOCO_MACOS_LINK_OPTIONS})
 
 set(tinyxml2_BUILD_TESTING OFF)
-add_subdirectory("${CMAKE_SOURCE_DIR}/dependencies/tinyxml2" "${CMAKE_BINARY_DIR}/_deps/tinyxml2")
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/tinyxml2" "${CMAKE_BINARY_DIR}/_deps/tinyxml2")
 target_compile_options(tinyxml2 PRIVATE ${MUJOCO_MACOS_COMPILE_OPTIONS})
 target_link_options(tinyxml2 PRIVATE ${MUJOCO_MACOS_LINK_OPTIONS})
 
-add_subdirectory("${CMAKE_SOURCE_DIR}/dependencies/tinyobjloader" "${CMAKE_BINARY_DIR}/_deps/tinyobjloader")
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/tinyobjloader" "${CMAKE_BINARY_DIR}/_deps/tinyobjloader")
 
 set(ENABLE_DOUBLE_PRECISION ON)
 set(CCD_HIDE_ALL_SYMBOLS ON)
-add_subdirectory("${CMAKE_SOURCE_DIR}/dependencies/ccd" "${CMAKE_BINARY_DIR}/_deps/ccd")
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/ccd" "${CMAKE_BINARY_DIR}/_deps/ccd")
 target_compile_options(ccd PRIVATE ${MUJOCO_MACOS_COMPILE_OPTIONS})
 target_link_options(ccd PRIVATE ${MUJOCO_MACOS_LINK_OPTIONS})
 
@@ -80,7 +80,7 @@ set(BUILD_TESTING
 )
 
 set(ABSL_BUILD_TESTING OFF)
-add_subdirectory("${CMAKE_SOURCE_DIR}/dependencies/abseil" "${CMAKE_BINARY_DIR}/_deps/abseil")
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/abseil" "${CMAKE_BINARY_DIR}/_deps/abseil")
 
 
 set(BUILD_TESTING
@@ -94,7 +94,7 @@ set(gtest_force_shared_crt
     CACHE BOOL "" FORCE
 )
 
-add_subdirectory("${CMAKE_SOURCE_DIR}/dependencies/gtest" "${CMAKE_BINARY_DIR}/_deps/gtest")
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/gtest" "${CMAKE_BINARY_DIR}/_deps/gtest")
 
 set(BENCHMARK_EXTRA_FETCH_ARGS "")
 if(WIN32 AND NOT MSVC)
@@ -112,9 +112,9 @@ endif()
 
 set(BENCHMARK_ENABLE_TESTING OFF)
 
-add_subdirectory("${CMAKE_SOURCE_DIR}/dependencies/benchmark" "${CMAKE_BINARY_DIR}/_deps/benchmark")
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/benchmark" "${CMAKE_BINARY_DIR}/_deps/benchmark")
 
-add_subdirectory("${CMAKE_SOURCE_DIR}/dependencies/eigen3" "${CMAKE_BINARY_DIR}/_deps/eigen3")
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/eigen3" "${CMAKE_BINARY_DIR}/_deps/eigen3")
 
 # Reset BUILD_SHARED_LIBS to its previous value
 set(BUILD_SHARED_LIBS

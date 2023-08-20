@@ -56,7 +56,7 @@ set(GLFW_BUILD_TESTS OFF)
 set(GLFW_BUILD_DOCS OFF)
 set(GLFW_INSTALL OFF)
 
-add_subdirectory("${CMAKE_SOURCE_DIR}/dependencies/glfw3" "${CMAKE_BINARY_DIR}/_deps/glfw3")
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../dependencies/glfw3" "${CMAKE_BINARY_DIR}/_deps/glfw3")
 
 if(MUJOCO_EXTRAS_STATIC_GLFW)
   set(BUILD_SHARED_LIBS
