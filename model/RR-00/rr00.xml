@@ -33,10 +33,10 @@
 		<!-- robot goes here -->
 		<body name="torso" pos="0 0 .295" childclass="body">
 		<freejoint name="root"/>
-		<geom name="torso_upper" fromto="0 -.0385 -.0115 0 .0385 -.0115" size=".0115"/>
-		<geom name="torso_lower" fromto="0 -.0385 -.0345 0 .0385 -.0345" size=".0115"/>
-		<geom name="abdomin_upper" fromto="0 -.030 -.073 0 .030 -.073" size=".010"/>
-		<geom name="abdomin_lower" fromto="0 -.030 -.093 0 .030 -.093" size=".010"/>
+		<geom name="torso_upper" fromto="0 -.0385 -.0115 0 .0385 -.0115" size=".015"/>
+		<geom name="torso_lower" fromto="0 -.0385 -.0345 0 .0385 -.0345" size=".015"/>
+		<geom name="abdomin_upper" fromto="0 -.030 -.073 0 .030 -.073" size=".015"/>
+		<geom name="abdomin_lower" fromto="0 -.030 -.093 0 .030 -.093" size=".015"/>
 
 			<!-- Head -->
 			<body name="head" pos="0 0 .0435" childclass="body">
@@ -114,6 +114,41 @@
 				</body>
 				</body>
 			</body>
+
+			<!-- Right Arm -->
+			<body name="r_bicep" pos="0 -0.075 -0.014" childclass="body">
+			<joint name="r_shoulder_y" axis="0 1 0" pos="0 .025 0"/>
+			<joint name="r_shoulder_x" axis="1 0 0"/>
+			<geom name="r_shoulder_1" fromto="0.017 0 0 -0.017 0 0" size=".01"/>
+			<geom name="r_shoulder_2" fromto="0.017 -0.020 0 -0.017 -0.020 0" size=".01"/>
+
+				<body name="r_forearm" pos="0 -0.050 0" childclass="body">
+				<joint name="r_elbow_x" axis="1 0 0"/>
+				<geom name="r_forearm_1" fromto="0.017 0 0 -0.017 0 0" size=".01"/>
+				<geom name="r_forearm_2" fromto="0.017 -0.020 0 -0.017 -0.020 0" size=".01"/>
+				<geom name="r_hand_1" fromto="-0.005 -0.050 0 -0.005 -0.080 0" size=".01"/>
+				<geom name="r_hand_2" fromto="0.005 -0.050 0 0.005 -0.080 0" size=".01"/>
+				</body>
+
+			</body>
+
+			<!-- Left Arm -->
+			<body name="l_bicep" pos="0 0.075 -0.014" childclass="body">
+			<joint name="l_shoulder_y" axis="0 1 0" pos="0 -.025 0"/>
+			<joint name="l_shoulder_x" axis="1 0 0"/>
+			<geom name="l_shoulder_1" fromto="0.017 0 0 -0.017 0 0" size=".01"/>
+			<geom name="l_shoulder_2" fromto="0.017 0.020 0 -0.017 0.020 0" size=".01"/>
+
+				<body name="l_forearm" pos="0 0.050 0" childclass="body">
+				<joint name="l_elbow_x" axis="1 0 0"/>
+				<geom name="l_forearm_1" fromto="0.017 0 0 -0.017 0 0" size=".01"/>
+				<geom name="l_forearm_2" fromto="0.017 0.020 0 -0.017 0.020 0" size=".01"/>
+				<geom name="l_hand_1" fromto="-0.005 0.050 0 -0.005 0.080 0" size=".01"/>
+				<geom name="l_hand_2" fromto="0.005 0.050 0 0.005 0.080 0" size=".01"/>
+				</body>
+
+			</body>
+
 		</body>
 
 
@@ -135,6 +170,17 @@
 		<motor name="l_knee_y" gear="64" joint="r_knee_y"/>
 		<motor name="l_ankle_y" gear="64" joint="r_ankle_y"/>
 		<motor name="l_ankle_x" gear="64" joint="r_ankle_x"/>
+
+
+		<motor name="l_shoulder_y" gear="64" joint="l_shoulder_y"/>
+		<motor name="l_shoulder_x" gear="64" joint="l_shoulder_x"/>
+		<motor name="l_elbow_x" gear="64" joint="l_elbow_x"/>
+
+		<motor name="r_shoulder_y" gear="64" joint="r_shoulder_y"/>
+		<motor name="r_shoulder_x" gear="64" joint="r_shoulder_x"/>
+		<motor name="r_elbow_x" gear="64" joint="r_elbow_x"/>
+
+
 
 	</actuator>
 </mujoco>
