@@ -1,13 +1,13 @@
-# This is a fork of MuJoCo
-Hi
+# Roadrunner Dynamics MuJoCo
+Hi, this is a fork of the MuJoCo physics engine.
 
 ## (Created to support the RoadrunnerDynamics project.)
 
 Hopefully, we can de-bloat this software, improve performance for the cases we care about, and add GPU-acceleration.
 
-- [ ] Static lib output
+- [x] Static lib output
 - [ ] Fix build system
-- [ ] Vendor deps
+- [x] Vendor deps
 - [ ] Remove unnecessary parts
 - [ ] Port rendering to Vulkan
 
