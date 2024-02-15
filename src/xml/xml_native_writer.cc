@@ -1144,6 +1144,7 @@ void mjXWriter::Extension(XMLElement* root) {
 
   // write <plugin> elements for plugins without explicit instances
   for (const auto& [plugin, slot] : model->active_plugins) {
+    (void) slot; // unused
     if (seen_plugins.find(plugin) == seen_plugins.end()) {
       plugin_elem = InsertEnd(section, "plugin");
       WriteAttrTxt(plugin_elem, "plugin", plugin->name);

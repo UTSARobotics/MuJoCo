@@ -2216,6 +2216,7 @@ void mjXReader::Extension(XMLElement* section) {
 
       bool already_declared = false;
       for (const auto& [existing_plugin, existing_slot] : model->active_plugins) {
+        (void) existing_slot; // unused
         if (plugin == existing_plugin) {
           already_declared = true;
           break;
