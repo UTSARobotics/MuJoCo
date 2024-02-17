@@ -20,10 +20,15 @@
 #include <climits>
 #include <cstdio>
 #include <cstring>
-#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <string>
+
+#if defined(__GNUCXX__) &&  __GNUCXX__ < 8
+#include <sys/stat.h> // For file_size
+#else
+#include <filesystem>
+#endif
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -67,6 +72,26 @@ TEST_F(EngineIoTest, VerifySizeModel) {
   mjModel* model = LoadModelFromString(xml, error.data(), error.size());
   ASSERT_THAT(model, NotNull()) << "Failed to load model: " << error.data();
 
+#if defined(__GNUCXX__) &&  __GNUCXX__ < 8
+  std::string temp_file = "/tmp/model.mjb";
+  // Save the model file (unchanged)
+  mj_saveModel(model, temp_file.c_str(), NULL, 0);
+  // Get file size using 'stat'
+  struct stat file_info;
+  std::uintmax_t file_size(-1);
+  if (stat(temp_file.c_str(), &file_info) == 0) {
+    file_size = file_info.st_size;
+  } else {
+    std::cerr << "Error getting file size.\n";
+    // ... Handle error
+  }
+  // Get the mj-estimated model size
+  int model_size = mj_sizeModel(model);
+  // Remove the temporary file
+  if (remove(temp_file.c_str()) != 0) {
+    std::cerr << "Error removing temporary file.\n";
+  }
+#else
   std::filesystem::path temp_file = (
     std::filesystem::temp_directory_path() / "model.mjb");
 
@@ -76,6 +101,7 @@ TEST_F(EngineIoTest, VerifySizeModel) {
   int model_size = mj_sizeModel(model);
 
   std::filesystem::remove(temp_file);
+#endif
   mj_deleteModel(model);
 
   EXPECT_EQ(file_size, model_size);

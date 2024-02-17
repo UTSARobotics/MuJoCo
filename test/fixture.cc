@@ -14,10 +14,12 @@
 
 #include "test/fixture.h"
 
-#include <filesystem>
 #include <fstream>
 #include <memory>
 #include <string_view>
+#if !defined(__GNUCXX__) ||  __GNUCXX__ > 8
+#include <filesystem>
+#endif
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -118,8 +120,13 @@ const std::string SaveAndReadXml(const mjModel* model) {
   EXPECT_THAT(model, testing::NotNull());
 
   constexpr int kMaxPathLen = 1024;
+
+#if defined(__GNUCXX__) &&  __GNUCXX__ < 8
+  std::string path_template = "/tmp/tmp.XXXXXX";
+#else
   std::string path_template =
       std::filesystem::temp_directory_path().append("tmp.XXXXXX").string();
+#endif
   EXPECT_LT(path_template.size(), kMaxPathLen);
 
   char filepath[kMaxPathLen];

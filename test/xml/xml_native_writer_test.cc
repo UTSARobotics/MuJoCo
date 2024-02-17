@@ -21,7 +21,6 @@
 #include <array>
 #include <clocale>
 #include <cstdio>
-#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -35,6 +34,29 @@
 #include "src/cc/array_safety.h"
 #include "src/xml/xml_numeric_format.h"
 #include "test/fixture.h"
+
+#if defined(__GNUCXX__) &&  __GNUCXX__ < 8
+#include <dirent.h>
+void list_files_recursively(const std::string& directory_path, std::vector<std::string>& files) {
+    DIR* dir = opendir(directory_path.c_str());
+    if (dir != nullptr) {
+        struct dirent* entry;
+        while ((entry = readdir(dir)) != nullptr) {
+            if (entry->d_type == DT_DIR) {
+                if (strcmp(entry->d_name, ".") != 0 && strcmp(entry->d_name, "..") != 0) {
+                    std::string sub_dir = directory_path + "/" + entry->d_name;
+                    list_files_recursively(sub_dir, files);
+                }
+            } else {
+                files.push_back(directory_path + "/" + entry->d_name);
+            }
+        }
+        closedir(dir);
+    }
+}
+#else
+#include <filesystem>
+#endif
 
 namespace mujoco {
 namespace {
@@ -1022,6 +1044,20 @@ TEST_F(XMLWriterTest, WriteReadCompare) {
                                     GetModelPath(".")};
   std::string ext(".xml");
   for (auto const& path : paths) {
+
+#if defined(__GNUCXX__) &&  __GNUCXX__ < 8
+    std::vector<std::string> recursive_paths;
+    for (auto &p : recursive_paths) {
+      if (p.substr(-4) == ext) {
+        std::string xml = p;
+
+        // if file is meant to fail, skip it
+        if (absl::StrContains(p, "malformed_") ||
+            absl::StrContains(p, "plugin")) {
+          continue;
+        }
+#else
+  // maintain windows compat
     for (auto &p : std::filesystem::recursive_directory_iterator(path)) {
       if (p.path().extension() == ext) {
         std::string xml = p.path().string();
@@ -1031,7 +1067,7 @@ TEST_F(XMLWriterTest, WriteReadCompare) {
             absl::StrContains(p.path().string(), "plugin")) {
           continue;
         }
-
+#endif
         // load model
         std::array<char, 1000> error;
         mjModel* m = mj_loadXML(
@@ -1055,7 +1091,11 @@ TEST_F(XMLWriterTest, WriteReadCompare) {
         char field[kFieldSize] = "";
         mjtNum result = CompareModel(m, mtemp, field);
         EXPECT_LE(result, 0) << "Loaded and saved models are different!\n"
+#if defined(__GNUCXX__) &&  __GNUCXX__ < 8
+                             << "Affected file " << p << '\n'
+#else
                              << "Affected file " << p.path().string() << '\n'
+#endif
                              << "Different field: " << field << '\n';
           mj_deleteModel(mtemp);
         }
