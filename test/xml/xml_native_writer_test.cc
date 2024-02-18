@@ -35,7 +35,7 @@
 #include "src/xml/xml_numeric_format.h"
 #include "test/fixture.h"
 
-#if defined(__GNUCXX__) &&  __GNUCXX__ < 8
+#if defined(__GNUC__) &&  __GNUC__ < 8
 #include <dirent.h>
 void list_files_recursively(const std::string& directory_path, std::vector<std::string>& files) {
     DIR* dir = opendir(directory_path.c_str());
@@ -1045,7 +1045,7 @@ TEST_F(XMLWriterTest, WriteReadCompare) {
   std::string ext(".xml");
   for (auto const& path : paths) {
 
-#if defined(__GNUCXX__) &&  __GNUCXX__ < 8
+#if defined(__GNUC__) &&  __GNUC__ < 8
     std::vector<std::string> recursive_paths;
     for (auto &p : recursive_paths) {
       if (p.substr(-4) == ext) {
@@ -1091,7 +1091,7 @@ TEST_F(XMLWriterTest, WriteReadCompare) {
         char field[kFieldSize] = "";
         mjtNum result = CompareModel(m, mtemp, field);
         EXPECT_LE(result, 0) << "Loaded and saved models are different!\n"
-#if defined(__GNUCXX__) &&  __GNUCXX__ < 8
+#if defined(__GNUC__) &&  __GNUC__ < 8
                              << "Affected file " << p << '\n'
 #else
                              << "Affected file " << p.path().string() << '\n'

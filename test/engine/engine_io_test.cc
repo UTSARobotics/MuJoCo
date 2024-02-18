@@ -24,7 +24,7 @@
 #include <iostream>
 #include <string>
 
-#if defined(__GNUCXX__) &&  __GNUCXX__ < 8
+#if defined(__GNUC__) &&  __GNUC__ < 8
 #include <sys/stat.h> // For file_size
 #else
 #include <filesystem>
@@ -72,7 +72,7 @@ TEST_F(EngineIoTest, VerifySizeModel) {
   mjModel* model = LoadModelFromString(xml, error.data(), error.size());
   ASSERT_THAT(model, NotNull()) << "Failed to load model: " << error.data();
 
-#if defined(__GNUCXX__) &&  __GNUCXX__ < 8
+#if defined(__GNUC__) &&  __GNUC__ < 8
   std::string temp_file = "/tmp/model.mjb";
   // Save the model file (unchanged)
   mj_saveModel(model, temp_file.c_str(), NULL, 0);

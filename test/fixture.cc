@@ -17,7 +17,7 @@
 #include <fstream>
 #include <memory>
 #include <string_view>
-#if !defined(__GNUCXX__) ||  __GNUCXX__ > 8
+#if !defined(__GNUC__) ||  __GNUC__ > 8
 #include <filesystem>
 #endif
 
@@ -121,7 +121,7 @@ const std::string SaveAndReadXml(const mjModel* model) {
 
   constexpr int kMaxPathLen = 1024;
 
-#if defined(__GNUCXX__) &&  __GNUCXX__ < 8
+#if defined(__GNUC__) &&  __GNUC__ < 8
   std::string path_template = "/tmp/tmp.XXXXXX";
 #else
   std::string path_template =
