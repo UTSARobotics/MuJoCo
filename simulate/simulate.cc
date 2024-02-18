@@ -1118,6 +1118,8 @@ int ComputeFontScale(const mj::PlatformUIAdapter& platform_ui) {
   // compute framebuffer-to-window ratio
   auto [buf_width, buf_height] = platform_ui.GetFramebufferSize();
   auto [win_width, win_height] = platform_ui.GetWindowSize();
+  (void) buf_height; // unused
+  (void) win_height; // unused
   double b2w = static_cast<double>(buf_width) / win_width;
 
   // compute PPI
