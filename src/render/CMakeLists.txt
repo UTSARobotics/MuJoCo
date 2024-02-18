@@ -27,8 +27,3 @@ set(MUJOCO_RENDER_SRCS
 )
 
 target_sources_relative(mujoco PRIVATE ${MUJOCO_RENDER_SRCS})
-
-# GLAD needs dlopen/dlsym
-if(CMAKE_DL_LIBS)
-  target_link_libraries(mujoco PRIVATE ${CMAKE_DL_LIBS})
-endif()

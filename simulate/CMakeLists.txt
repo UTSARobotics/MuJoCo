@@ -31,7 +31,7 @@ project(
   mujoco_simulate
   VERSION 2.3.6
   DESCRIPTION "MuJoCo simulate binaries"
-  HOMEPAGE_URL "https://mujoco.org"
+  LANGUAGES C CXX
 )
 
 enable_language(C)
@@ -80,7 +80,7 @@ if(MUJOCO_HARDEN)
 endif()
 
 # Simulate library
-add_library(platform_ui_adapter OBJECT)
+add_library(platform_ui_adapter STATIC)
 target_sources_relative(
   platform_ui_adapter
   PUBLIC glfw_adapter.h glfw_dispatch.h platform_ui_adapter.h

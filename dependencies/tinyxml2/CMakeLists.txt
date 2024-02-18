@@ -76,6 +76,7 @@ install(
     RUNTIME COMPONENT tinyxml2_runtime
     LIBRARY COMPONENT tinyxml2_runtime
     ARCHIVE COMPONENT tinyxml2_development
+    DESTINATION "${CMAKE_INSTALL_PREFIX}/lib"
     INCLUDES DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
 )
 

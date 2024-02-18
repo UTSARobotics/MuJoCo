@@ -65,8 +65,8 @@ target_link_libraries(
 )
 target_include_directories(fixture PRIVATE ${mujoco_SOURCE_DIR}/include gmock)
 
-mujoco_test(fixture_test)
-target_link_libraries(fixture_test fixture gmock)
+mujoco_test(fixture_test_mj)
+target_link_libraries(fixture_test_mj fixture gmock)
 
 mujoco_test(header_test)
 target_link_libraries(header_test fixture gmock)
