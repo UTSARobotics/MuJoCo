@@ -75,7 +75,6 @@ install(
     TARGETS tinyxml2 EXPORT tinyxml2-targets
     RUNTIME COMPONENT tinyxml2_runtime
     LIBRARY COMPONENT tinyxml2_runtime
-    NAMELINK_COMPONENT tinyxml2_development
     ARCHIVE COMPONENT tinyxml2_development
     INCLUDES DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
 )
@@ -114,8 +113,8 @@ install(
 
 install(
     FILES tinyxml2.h
-    TYPE INCLUDE
     COMPONENT tinyxml2_development
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
 )
 
 ## pkg-config
