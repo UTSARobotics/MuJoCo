@@ -13,6 +13,7 @@
 # Exclude editor config
 .vscode/
 .vs/
+.cache/
 
 # Exclude temporary folders
 *.egg-info/
@@ -29,3 +30,6 @@ Info.framework.plist
 __pycache__/
 *.py[cod]
 *$py.class
+
+# Engine log files
+MUJOCO_LOG.TXT
