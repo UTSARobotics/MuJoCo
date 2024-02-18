@@ -18,7 +18,7 @@ cmake_minimum_required(VERSION 3.10)
 set(CMAKE_POLICY_DEFAULT_CMP0069 NEW)
 # Default to GLVND if available.
 set(CMAKE_POLICY_DEFAULT_CMP0072 NEW)
-# target_sources()
+# target_sources_relative()
 set(CMAKE_POLICY_DEFAULT_CMP0076 NEW)
 
 # This line has to appear before 'PROJECT' in order to be able to disable incremental linking
@@ -76,22 +76,22 @@ endif()
 add_executable(compile compile.cc)
 target_compile_options(compile PUBLIC ${MUJOCO_SAMPLE_COMPILE_OPTIONS})
 target_link_libraries(compile Threads::Threads)
-target_link_options(compile PRIVATE ${MUJOCO_SAMPLE_LINK_OPTIONS})
+set_target_properties(compile PROPERTIES LINK_FLAGS "${MUJOCO_SAMPLE_LINK_OPTIONS}")
 
 add_executable(derivative derivative.cc)
 target_compile_options(derivative PUBLIC ${MUJOCO_SAMPLE_COMPILE_OPTIONS})
 target_link_libraries(derivative Threads::Threads)
-target_link_options(derivative PRIVATE ${MUJOCO_SAMPLE_LINK_OPTIONS})
+set_target_properties(derivative PROPERTIES LINK_FLAGS "${MUJOCO_SAMPLE_LINK_OPTIONS}")
 
 add_executable(testspeed testspeed.cc)
 target_compile_options(testspeed PUBLIC ${MUJOCO_SAMPLE_COMPILE_OPTIONS})
 target_link_libraries(testspeed Threads::Threads)
-target_link_options(testspeed PRIVATE ${MUJOCO_SAMPLE_LINK_OPTIONS})
+set_target_properties(testspeed PROPERTIES LINK_FLAGS "${MUJOCO_SAMPLE_LINK_OPTIONS}")
 
 add_executable(testxml testxml.cc array_safety.h)
 target_compile_options(testxml PUBLIC ${MUJOCO_SAMPLE_COMPILE_OPTIONS})
 target_link_libraries(testxml Threads::Threads)
-target_link_options(testxml PRIVATE ${MUJOCO_SAMPLE_LINK_OPTIONS})
+set_target_properties(testxml PROPERTIES LINK_FLAGS "${MUJOCO_SAMPLE_LINK_OPTIONS}")
 
 target_link_libraries(compile mujoco::mujoco)
 target_link_libraries(derivative mujoco::mujoco)
@@ -108,7 +108,7 @@ target_link_libraries(
   glfw
   Threads::Threads
 )
-target_link_options(basic PRIVATE ${MUJOCO_SAMPLE_LINK_OPTIONS})
+set_target_properties(basic PROPERTIES LINK_FLAGS "${MUJOCO_SAMPLE_LINK_OPTIONS}")
 
 add_executable(record record.cc array_safety.h)
 target_compile_options(record PUBLIC ${MUJOCO_SAMPLE_COMPILE_OPTIONS})
@@ -118,7 +118,7 @@ target_link_libraries(
   glfw
   Threads::Threads
 )
-target_link_options(record PRIVATE ${MUJOCO_SAMPLE_LINK_OPTIONS})
+set_target_properties(record PROPERTIES LINK_FLAGS "${MUJOCO_SAMPLE_LINK_OPTIONS}")
 
 if(APPLE AND MUJOCO_BUILD_MACOS_FRAMEWORKS)
   embed_in_bundle(basic simulate)

@@ -21,10 +21,6 @@ set(CMAKE_POLICY_DEFAULT_CMP0069 NEW)
 # Default to GLVND if available.
 set(CMAKE_POLICY_DEFAULT_CMP0072 NEW)
 
-# target_sources()
-set(CMAKE_POLICY_DEFAULT_CMP0076 NEW)
-cmake_policy(SET CMP0076 NEW)
-
 # link to dl across targets
 set(CMAKE_POLICY_DEFAULT_CMP0079 NEW)
 cmake_policy(SET CMP0079 NEW)
@@ -39,7 +35,7 @@ project(
   mujoco
   VERSION 2.3.6
   DESCRIPTION "MuJoCo Physics Simulator"
-  HOMEPAGE_URL "https://mujoco.org"
+  LANGUAGES C CXX
 )
 
 enable_language(C)
@@ -90,6 +86,51 @@ target_include_directories(
   PRIVATE src
 )
 
+# Compatibility function for old cmake
+function(relative_to_absolute REL_LIST OUT_LIST)
+  set(${OUT_LIST} "" PARENT_SCOPE)
+  foreach(SRC_FILE ${REL_LIST})
+    get_filename_component(ABS_FILE ${SRC_FILE} ABSOLUTE BASE_DIR ${CMAKE_CURRENT_SOURCE_DIR})
+    list(APPEND ${OUT_LIST} ${ABS_FILE})
+  endforeach()
+  set(${OUT_LIST} ${${OUT_LIST}} PARENT_SCOPE)
+endfunction()
+
+function(target_sources_relative tgt)
+  set(PUBLIC_REL_SOURCES)
+  set(PRIVATE_REL_SOURCES)
+  set(arg_index 0)
+
+  # Process arguments until we reach the end of the list
+  while(${arg_index} LESS ${ARGC})
+    math(EXPR arg_index "${arg_index} + 1")
+    if("${ARGV${arg_index}}" STREQUAL "PUBLIC")
+      set(VISIBILITY PUBLIC)
+    elseif("${ARGV${arg_index}}" STREQUAL "PRIVATE")
+      set(VISIBILITY PRIVATE)
+    elseif("${ARGV${arg_index}}" STREQUAL "BASE_DIR")
+      math(EXPR arg_index "${arg_index} + 1")
+      set(ARG_BASE_DIR ${ARGV${arg_index}})
+    else()
+      list(APPEND ${VISIBILITY}_REL_SOURCES ${ARGV${arg_index}})
+    endif()
+  endwhile()
+
+  set(PUBLIC_ABS_SOURCES)
+  set(PRIVATE_ABS_SOURCES)
+  if(PUBLIC_REL_SOURCES)
+    relative_to_absolute("${PUBLIC_REL_SOURCES}" PUBLIC_ABS_SOURCES)
+  endif()
+  if(PRIVATE_REL_SOURCES)
+    relative_to_absolute("${PRIVATE_REL_SOURCES}" PRIVATE_ABS_SOURCES)
+  endif()
+
+  target_sources(${tgt}
+    PUBLIC ${PUBLIC_ABS_SOURCES}
+    PRIVATE ${PRIVATE_ABS_SOURCES}
+  )
+endfunction()
+
 add_subdirectory(src/engine)
 add_subdirectory(src/user)
 add_subdirectory(src/xml)
@@ -108,11 +149,12 @@ target_compile_options(
           ${EXTRA_COMPILE_OPTIONS}
           ${MUJOCO_CXX_FLAGS}
 )
-target_link_options(
+
+
+set_target_properties(
   mujoco
-  PRIVATE
-  ${MUJOCO_MACOS_LINK_OPTIONS}
-  ${EXTRA_LINK_OPTIONS}
+  PROPERTIES LINK_FLAGS
+  "${MUJOCO_MACOS_LINK_OPTIONS} ${EXTRA_LINK_OPTIONS}"
 )
 
 target_link_libraries(

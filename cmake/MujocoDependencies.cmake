@@ -25,7 +25,7 @@ set(LODEPNG_SRCS ${lodepng_SOURCE_DIR}/lodepng.cpp)
 set(LODEPNG_HEADERS ${lodepng_SOURCE_DIR}/lodepng.h)
 add_library(lodepng STATIC ${LODEPNG_HEADERS} ${LODEPNG_SRCS})
 target_compile_options(lodepng PRIVATE ${MUJOCO_MACOS_COMPILE_OPTIONS})
-target_link_options(lodepng PRIVATE ${MUJOCO_MACOS_LINK_OPTIONS})
+set_target_properties(lodepng PROPERTIES LINK_FLAGS "${MUJOCO_MACOS_LINK_OPTIONS}")
 
 install(FILES ${LODEPNG_HEADERS}
         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
@@ -44,12 +44,12 @@ target_include_directories(
 )
 
 target_compile_options(qhullstatic_r PRIVATE ${MUJOCO_MACOS_COMPILE_OPTIONS})
-target_link_options(qhullstatic_r PRIVATE ${MUJOCO_MACOS_LINK_OPTIONS})
+set_target_properties(qhullstatic_r PROPERTIES LINK_FLAGS "${MUJOCO_MACOS_LINK_OPTIONS}")
 
 set(tinyxml2_BUILD_TESTING OFF)
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/tinyxml2" "${CMAKE_BINARY_DIR}/_deps/tinyxml2")
 target_compile_options(tinyxml2 PRIVATE ${MUJOCO_MACOS_COMPILE_OPTIONS})
-target_link_options(tinyxml2 PRIVATE ${MUJOCO_MACOS_LINK_OPTIONS})
+set_target_properties(tinyxml2 PROPERTIES LINK_FLAGS "${MUJOCO_MACOS_LINK_OPTIONS}")
 
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/tinyobjloader" "${CMAKE_BINARY_DIR}/_deps/tinyobjloader")
 
@@ -57,7 +57,7 @@ set(ENABLE_DOUBLE_PRECISION ON)
 set(CCD_HIDE_ALL_SYMBOLS ON)
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/ccd" "${CMAKE_BINARY_DIR}/_deps/ccd")
 target_compile_options(ccd PRIVATE ${MUJOCO_MACOS_COMPILE_OPTIONS})
-target_link_options(ccd PRIVATE ${MUJOCO_MACOS_LINK_OPTIONS})
+set_target_properties(ccd PROPERTIES LINK_FLAGS "${MUJOCO_MACOS_LINK_OPTIONS}")
 
 # libCCD has an unconditional `#define _CRT_SECURE_NO_WARNINGS` on Windows.
 # TODO(stunya): Remove this after https://github.com/danfis/libccd/pull/77 is merged.

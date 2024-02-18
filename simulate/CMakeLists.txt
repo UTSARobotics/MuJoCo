@@ -81,14 +81,14 @@ endif()
 
 # Simulate library
 add_library(platform_ui_adapter OBJECT)
-target_sources(
+target_sources_relative(
   platform_ui_adapter
   PUBLIC glfw_adapter.h glfw_dispatch.h platform_ui_adapter.h
   PRIVATE glfw_adapter.cc glfw_dispatch.cc platform_ui_adapter.cc
 )
 target_compile_options(platform_ui_adapter PRIVATE ${MUJOCO_SIMULATE_COMPILE_OPTIONS})
 if(APPLE)
-  target_sources(platform_ui_adapter PUBLIC glfw_corevideo.h PRIVATE glfw_corevideo.mm)
+  target_sources_relative(platform_ui_adapter PUBLIC glfw_corevideo.h PRIVATE glfw_corevideo.mm)
   target_link_libraries(platform_ui_adapter PUBLIC "-framework CoreVideo")
 endif()
 target_include_directories(
@@ -105,7 +105,7 @@ add_library(libsimulate STATIC $<TARGET_OBJECTS:platform_ui_adapter>)
 set_target_properties(libsimulate PROPERTIES OUTPUT_NAME simulate)
 add_library(mujoco::libsimulate ALIAS libsimulate)
 
-target_sources(
+target_sources_relative(
   libsimulate
   PUBLIC simulate.h
   PRIVATE simulate.cc array_safety.h
@@ -113,10 +113,10 @@ target_sources(
 target_include_directories(libsimulate PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_options(libsimulate PRIVATE ${MUJOCO_SIMULATE_COMPILE_OPTIONS})
 target_link_libraries(libsimulate PUBLIC lodepng mujoco::platform_ui_adapter mujoco::mujoco)
-target_link_options(libsimulate PRIVATE ${MUJOCO_SIMULATE_LINK_OPTIONS})
+set_target_properties(libsimulate PROPERTIES LINK_FLAGS "${MUJOCO_SIMULATE_LINK_OPTIONS}")
 
 if(APPLE)
-  target_sources(libsimulate PRIVATE macos_gui.mm)
+  target_sources_relative(libsimulate PRIVATE macos_gui.mm)
   target_link_libraries(libsimulate PUBLIC "-framework Cocoa")
 endif()
 
@@ -152,7 +152,7 @@ if(SIMULATE_BUILD_EXECUTABLE)
     lodepng
   )
 
-  target_link_options(simulate PRIVATE ${MUJOCO_SIMULATE_LINK_OPTIONS})
+  set_target_properties(simulate PROPERTIES LINK_FLAGS "${MUJOCO_SIMULATE_LINK_OPTIONS}")
 
   if(APPLE AND MUJOCO_BUILD_MACOS_FRAMEWORKS)
     set_target_properties(

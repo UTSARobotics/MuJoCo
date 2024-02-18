@@ -157,7 +157,7 @@ foreach(absl_target IN ITEMS ${MUJOCO_PYTHON_ABSL_TARGETS})
      "INTERFACE_LIBRARY"
   )
     target_compile_options(${absl_target} PRIVATE ${MUJOCO_MACOS_COMPILE_OPTIONS})
-    target_link_options(${absl_target} PRIVATE ${MUJOCO_MACOS_LINK_OPTIONS})
+    set_target_properties(${absl_target} PROPERTIES LINK_FLAGS "${MUJOCO_MACOS_LINK_OPTIONS}")
   endif()
 endforeach()
 
@@ -204,13 +204,13 @@ add_subdirectory(simulate)
 add_subdirectory(util)
 
 add_library(mujoco_private_api_header INTERFACE)
-target_sources(mujoco_private_api_header INTERFACE private.h)
+target_sources_relative(mujoco_private_api_header INTERFACE private.h)
 set_target_properties(mujoco_private_api_header PROPERTIES PUBLIC_HEADER private.h)
 target_link_libraries(mujoco_private_api_header INTERFACE mujoco)
 
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/enum_traits.h)
   add_library(enum_traits INTERFACE)
-  target_sources(enum_traits INTERFACE enum_traits.h)
+  target_sources_relative(enum_traits INTERFACE enum_traits.h)
 else()
   add_custom_command(
     OUTPUT enum_traits.h
@@ -219,7 +219,7 @@ else()
     DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/codegen/generate_enum_traits.py
   )
   add_library(enum_traits INTERFACE)
-  target_sources(enum_traits INTERFACE enum_traits.h)
+  target_sources_relative(enum_traits INTERFACE enum_traits.h)
   target_include_directories(
     enum_traits INTERFACE ${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR}
   )
@@ -228,7 +228,7 @@ target_link_libraries(enum_traits INTERFACE mujoco absl::core_headers)
 
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/function_traits.h)
   add_library(function_traits INTERFACE)
-  target_sources(function_traits INTERFACE function_traits.h)
+  target_sources_relative(function_traits INTERFACE function_traits.h)
 else()
   add_custom_command(
     OUTPUT function_traits.h
@@ -237,7 +237,7 @@ else()
     DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/codegen/generate_function_traits.py
   )
   add_library(function_traits INTERFACE)
-  target_sources(function_traits INTERFACE function_traits.h)
+  target_sources_relative(function_traits INTERFACE function_traits.h)
   target_include_directories(
     function_traits INTERFACE ${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR}
   )
@@ -245,7 +245,7 @@ endif()
 target_link_libraries(function_traits INTERFACE mujoco absl::core_headers)
 
 add_library(errors_header INTERFACE)
-target_sources(errors_header INTERFACE errors.h)
+target_sources_relative(errors_header INTERFACE errors.h)
 set_target_properties(errors_header PROPERTIES PUBLIC_HEADER errors.h)
 target_link_libraries(
   errors_header
@@ -256,12 +256,12 @@ target_link_libraries(
 )
 
 add_library(raw INTERFACE)
-target_sources(raw INTERFACE raw.h)
+target_sources_relative(raw INTERFACE raw.h)
 set_target_properties(raw PROPERTIES PUBLIC_HEADER raw.h)
 target_link_libraries(raw INTERFACE mujoco)
 
 add_library(structs_header INTERFACE)
-target_sources(
+target_sources_relative(
   structs_header
   INTERFACE indexer_xmacro.h
             indexers.h
@@ -279,7 +279,7 @@ target_link_libraries(
 )
 
 add_library(functions_header INTERFACE)
-target_sources(functions_header INTERFACE functions.h)
+target_sources_relative(functions_header INTERFACE functions.h)
 set_target_properties(functions_header PROPERTIES PUBLIC_HEADER functions.h)
 target_link_libraries(
   functions_header

@@ -24,5 +24,5 @@ set(MUJOCO_USER_SRCS
     user_util.h
 )
 
-target_sources(mujoco PRIVATE ${MUJOCO_USER_SRCS})
+target_sources_relative(mujoco PRIVATE ${MUJOCO_USER_SRCS})
 target_compile_definitions(mujoco PRIVATE MUJOCO_TINYOBJLOADER_IMPL)

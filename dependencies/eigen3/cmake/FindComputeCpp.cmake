@@ -363,7 +363,7 @@ function(__build_ir)
     endif()
 
     # Add both source and the sycl files to the VS solution.
-    target_sources(${SDK_BUILD_IR_TARGET} PUBLIC ${SDK_BUILD_IR_SOURCE} ${outputSyclFile})
+    target_sources_relative(${SDK_BUILD_IR_TARGET} PUBLIC ${SDK_BUILD_IR_SOURCE} ${outputSyclFile})
 
     set(forceIncludeFlags "/FI${includedFile} /TP")
   else()

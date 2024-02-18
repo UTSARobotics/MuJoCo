@@ -31,4 +31,4 @@ set(MUJOCO_XML_SRCS
     xml_util.h
 )
 
-target_sources(mujoco PRIVATE ${MUJOCO_XML_SRCS})
+target_sources_relative(mujoco PRIVATE ${MUJOCO_XML_SRCS})

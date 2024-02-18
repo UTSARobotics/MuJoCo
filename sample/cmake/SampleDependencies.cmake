@@ -62,5 +62,5 @@ endif()
 
 if(NOT SAMPLE_STANDALONE)
   target_compile_options(glfw PRIVATE ${MUJOCO_MACOS_COMPILE_OPTIONS})
-  target_link_options(glfw PRIVATE ${MUJOCO_MACOS_LINK_OPTIONS})
+  set_target_properties(glfw PROPERTIES LINK_FLAGS "${MUJOCO_MACOS_LINK_OPTIONS}")
 endif()

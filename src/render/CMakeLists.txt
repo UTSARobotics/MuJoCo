@@ -26,7 +26,7 @@ set(MUJOCO_RENDER_SRCS
     render_util.h
 )
 
-target_sources(mujoco PRIVATE ${MUJOCO_RENDER_SRCS})
+target_sources_relative(mujoco PRIVATE ${MUJOCO_RENDER_SRCS})
 
 # GLAD needs dlopen/dlsym
 if(CMAKE_DL_LIBS)

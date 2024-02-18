@@ -6,7 +6,6 @@ foreach(p
     CMP0057 # Support no if() IN_LIST operator
     CMP0063 # Honor visibility properties for all targets
     CMP0067 # Honor language standard in try_compile() source file signature
-    CMP0076 # target_sources()
     CMP0077 # Allow option() overrides in importing projects
     )
   if(POLICY ${p})

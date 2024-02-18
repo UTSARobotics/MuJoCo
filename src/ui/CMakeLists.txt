@@ -13,4 +13,4 @@
 # limitations under the License.
 
 set(MUJOCO_UI_SRCS ui_main.c ui_main.h)
-target_sources(mujoco PRIVATE ${MUJOCO_UI_SRCS})
+target_sources_relative(mujoco PRIVATE ${MUJOCO_UI_SRCS})
