@@ -95,7 +95,7 @@ target_include_directories(
   platform_ui_adapter PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
                              $<TARGET_PROPERTY:glfw,INTERFACE_INCLUDE_DIRECTORIES>
 )
-target_link_libraries(platform_ui_adapter PUBLIC mujoco::mujoco)
+target_link_libraries(platform_ui_adapter PUBLIC mujoco::mujoco glfw)
 if(SIMULATE_GLFW_DYNAMIC_SYMBOLS)
   target_compile_definitions(platform_ui_adapter PUBLIC mjGLFW_DYNAMIC_SYMBOLS)
 endif()
