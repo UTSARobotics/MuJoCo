@@ -197,7 +197,7 @@ TEST_F(RelativeFrameSensorTest, ReferencePosMatQuat) {
 
   // call mj_forward, save global sensors (colocated with reference frame)
   mj_forward(model, data);
-  std::vector expected_values(data->sensordata, data->sensordata+nsensordata/2);
+  std::vector<mjtNum> expected_values(data->sensordata, data->sensordata+nsensordata/2);
 
   // set qpos to arbitrary values, call mj_forward
   for (int i=0; i < 7; i++) {
@@ -210,7 +210,7 @@ TEST_F(RelativeFrameSensorTest, ReferencePosMatQuat) {
   EXPECT_NEAR(mju_norm(data->qpos+3, 4), 1.0, tol);
 
   // get values from relative sensors after moving the object
-  std::vector actual_values(data->sensordata+nsensordata/2,
+  std::vector<mjtNum> actual_values(data->sensordata+nsensordata/2,
                             data->sensordata+nsensordata);
 
   // object and reference have moved together, we expect values to not unchange
