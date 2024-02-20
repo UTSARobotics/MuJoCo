@@ -18,7 +18,7 @@
 	</asset>
 
 	<default>
-    <motor ctrlrange="-.3 .3" ctrllimited="true"/>
+    <motor ctrlrange="-.1 .1" ctrllimited="true"/>
     <joint type="hinge" damping=".2" stiffness="1" armature=".01" limited="true" solimplimit="0 .99 .01" range="-135 135"/>
     <default class="body">
       <!-- geoms -->
@@ -64,15 +64,15 @@
 
 				<body name="r_ankle" pos="0 0 -.045" childclass="body">
 				<joint name="r_ankle_y" axis="0 1 0"/>
-				<geom name="r_ankle_y" fromto="0 -0.017 -.030 0 0.017 -.030" size=".008"/>
-				<geom name="r_ankle_x" fromto="-0.017 0 -.030 0.017 0 -.030" size=".008"/>
+				<geom name="r_ankle_y" fromto="0 -0.017 -.030 0 0.017 -.030" size=".008" mass="0.01"/>
+				<geom name="r_ankle_x" fromto="-0.017 0 -.030 0.017 0 -.030" size=".008" mass="0.01"/>
 
 				<body name="r_foot" pos="0 0 -.040" childclass="body">
 				<joint name="r_ankle_x" axis="1 0 0"/>
 				<geom name="r_foot_upper" fromto="-0.017 0 0 0.017 0 0" size=".01"/>
 				<geom name="r_foot_lower" fromto="-0.017 -.010 -0.005 0.017 -.010 -0.005" size=".01"/>
-				<geom name="r_foot_left" fromto="-0.017 -.027 -0.016 0.017 -.027 -0.016" size=".01"/>
-				<geom name="r_foot_right" fromto="-0.017 -.000 -0.016 0.017 -.000 -0.016" size=".01"/>
+				<geom name="r_foot_left" fromto="-0.017 -.027 -0.016 0.017 -.027 -0.016" size=".01" mass="0.01"/>
+				<geom name="r_foot_right" fromto="-0.017 -.000 -0.016 0.017 -.000 -0.016" size=".01" mass="0.01"/>
 
 				</body>
 				</body>
@@ -99,15 +99,15 @@
 
 				<body name="l_ankle" pos="0 0 -.045" childclass="body">
 				<joint name="l_ankle_y" axis="0 1 0"/>
-				<geom name="l_ankle_y" fromto="0 -0.017 -.030 0 0.017 -.030" size=".008"/>
-				<geom name="l_ankle_x" fromto="-0.017 0 -.030 0.017 0 -.030" size=".008"/>
+				<geom name="l_ankle_y" fromto="0 -0.017 -.030 0 0.017 -.030" size=".008" mass="0.01"/>
+				<geom name="l_ankle_x" fromto="-0.017 0 -.030 0.017 0 -.030" size=".008" mass="0.01"/>
 
 				<body name="l_foot" pos="0 0 -.040" childclass="body">
 				<joint name="l_ankle_x" axis="1 0 0"/>
 				<geom name="l_foot_upper" fromto="-0.017 0 0 0.017 0 0" size=".01"/>
 				<geom name="l_foot_lower" fromto="-0.017 .010 -0.005 0.017 .010 -0.005" size=".01"/>
-				<geom name="l_foot_left" fromto="-0.017 .027 -0.016 0.017 .027 -0.016" size=".01"/>
-				<geom name="l_foot_right" fromto="-0.017 .000 -0.016 0.017 .000 -0.016" size=".01"/>
+				<geom name="l_foot_left" fromto="-0.017 .027 -0.016 0.017 .027 -0.016" size=".01" mass="0.01"/>
+				<geom name="l_foot_right" fromto="-0.017 .000 -0.016 0.017 .000 -0.016" size=".01" mass="0.01"/>
 
 				</body>
 				</body>
@@ -126,8 +126,8 @@
 				<joint name="r_elbow_x" axis="1 0 0"/>
 				<geom name="r_forearm_1" fromto="0.017 0 0 -0.017 0 0" size=".01"/>
 				<geom name="r_forearm_2" fromto="0.017 -0.020 0 -0.017 -0.020 0" size=".01"/>
-				<geom name="r_hand_1" fromto="-0.005 -0.050 0 -0.005 -0.080 0" size=".01"/>
-				<geom name="r_hand_2" fromto="0.005 -0.050 0 0.005 -0.080 0" size=".01"/>
+				<geom name="r_hand_1" fromto="-0.005 -0.050 0 -0.005 -0.080 0" size=".01" mass="0.01"/>
+				<geom name="r_hand_2" fromto="0.005 -0.050 0 0.005 -0.080 0" size=".01" mass="0.01"/>
 				</body>
 
 			</body>
@@ -143,8 +143,8 @@
 				<joint name="l_elbow_x" axis="1 0 0"/>
 				<geom name="l_forearm_1" fromto="0.017 0 0 -0.017 0 0" size=".01"/>
 				<geom name="l_forearm_2" fromto="0.017 0.020 0 -0.017 0.020 0" size=".01"/>
-				<geom name="l_hand_1" fromto="-0.005 0.050 0 -0.005 0.080 0" size=".01"/>
-				<geom name="l_hand_2" fromto="0.005 0.050 0 0.005 0.080 0" size=".01"/>
+				<geom name="l_hand_1" fromto="-0.005 0.050 0 -0.005 0.080 0" size=".01" mass="0.01"/>
+				<geom name="l_hand_2" fromto="0.005 0.050 0 0.005 0.080 0" size=".01" mass="0.01"/>
 				</body>
 
 			</body>
@@ -157,30 +157,28 @@
 
 	<actuator>
 		<!-- motors go here -->
-		<motor name="head_z" gear="64" joint="head_z"/>
+		<motor name="head_z" gear="32" joint="head_z"/>
 
-		<motor name="r_hip_x" gear="64" joint="r_hip_x"/>
-		<motor name="r_hip_y" gear="64" joint="r_hip_y"/>
-		<motor name="r_knee_y" gear="64" joint="r_knee_y"/>
-		<motor name="r_ankle_y" gear="64" joint="r_ankle_y"/>
-		<motor name="r_ankle_x" gear="64" joint="r_ankle_x"/>
+		<motor name="r_hip_x" gear="32" joint="r_hip_x"/>
+		<motor name="r_hip_y" gear="32" joint="r_hip_y"/>
+		<motor name="r_knee_y" gear="32" joint="r_knee_y"/>
+		<motor name="r_ankle_y" gear="32" joint="r_ankle_y"/>
+		<motor name="r_ankle_x" gear="32" joint="r_ankle_x"/>
 
-		<motor name="l_hip_x" gear="64" joint="r_hip_x"/>
-		<motor name="l_hip_y" gear="64" joint="r_hip_y"/>
-		<motor name="l_knee_y" gear="64" joint="r_knee_y"/>
-		<motor name="l_ankle_y" gear="64" joint="r_ankle_y"/>
-		<motor name="l_ankle_x" gear="64" joint="r_ankle_x"/>
-
-
-		<motor name="l_shoulder_y" gear="64" joint="l_shoulder_y"/>
-		<motor name="l_shoulder_x" gear="64" joint="l_shoulder_x"/>
-		<motor name="l_elbow_x" gear="64" joint="l_elbow_x"/>
-
-		<motor name="r_shoulder_y" gear="64" joint="r_shoulder_y"/>
-		<motor name="r_shoulder_x" gear="64" joint="r_shoulder_x"/>
-		<motor name="r_elbow_x" gear="64" joint="r_elbow_x"/>
+		<motor name="l_hip_x" gear="32" joint="l_hip_x"/>
+		<motor name="l_hip_y" gear="32" joint="l_hip_y"/>
+		<motor name="l_knee_y" gear="32" joint="l_knee_y"/>
+		<motor name="l_ankle_y" gear="32" joint="l_ankle_y"/>
+		<motor name="l_ankle_x" gear="32" joint="l_ankle_x"/>
 
 
+		<motor name="l_shoulder_y" gear="32" joint="l_shoulder_y"/>
+		<motor name="l_shoulder_x" gear="32" joint="l_shoulder_x"/>
+		<motor name="l_elbow_x" gear="32" joint="l_elbow_x"/>
+
+		<motor name="r_shoulder_y" gear="32" joint="r_shoulder_y"/>
+		<motor name="r_shoulder_x" gear="32" joint="r_shoulder_x"/>
+		<motor name="r_elbow_x" gear="32" joint="r_elbow_x"/>
 
 	</actuator>
 </mujoco>
