@@ -1,5 +1,5 @@
-// Node.js test for MuJoCo WASM
-// Run with: node test_node.js
+// Node.js test for MuJoCo WASM (standalone Makefile build)
+// Run with: make test
 
 const path = require('path');
 
@@ -20,8 +20,8 @@ const testXML = `
 async function runTest() {
     console.log('Loading MuJoCo WASM module...');
 
-    // Load the module
-    const createMuJoCoModule = require('../build_wasm/bin/mujoco_wasm.js');
+    // Load the module from build directory
+    const createMuJoCoModule = require('./build/mujoco_wasm.js');
 
     const Module = await createMuJoCoModule({
         print: (text) => console.log('[MuJoCo]', text),

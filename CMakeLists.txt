@@ -294,7 +294,5 @@ if(NOT (APPLE AND MUJOCO_BUILD_MACOS_FRAMEWORKS))
   )
 endif()
 
-# Build WASM test when using Emscripten
-if(EMSCRIPTEN)
-  add_subdirectory(wasm_test)
-endif()
+# WASM test is built separately using wasm_test/Makefile
+# After running build-wasm.sh, cd to wasm_test and run 'make'
