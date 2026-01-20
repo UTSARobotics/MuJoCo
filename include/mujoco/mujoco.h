@@ -39,10 +39,12 @@ extern "C" {
 #include <mujoco/mjmodel.h>
 #include <mujoco/mjmacro.h>
 #include <mujoco/mjplugin.h>
-#include <mujoco/mjrender.h>
 #include <mujoco/mjtnum.h>
-#include <mujoco/mjui.h>
 #include <mujoco/mjvisualize.h>
+#ifdef MUJOCO_BUILD_RENDERING
+#include <mujoco/mjrender.h>
+#include <mujoco/mjui.h>
+#endif
 
 
 // user error and memory handlers
@@ -644,6 +646,7 @@ MJAPI void mjv_updateCamera(const mjModel* m, mjData* d, mjvCamera* cam, mjvScen
 MJAPI void mjv_updateSkin(const mjModel* m, mjData* d, mjvScene* scn);
 
 
+#ifdef MUJOCO_BUILD_RENDERING
 //---------------------------------- OpenGL rendering ----------------------------------------------
 
 // Set default mjrContext.
@@ -762,6 +765,7 @@ MJAPI mjuiItem* mjui_event(mjUI* ui, mjuiState* state, const mjrContext* con);
 
 // Copy UI image to current buffer.
 MJAPI void mjui_render(mjUI* ui, const mjuiState* state, const mjrContext* con);
+#endif  // MUJOCO_BUILD_RENDERING
 
 
 //---------------------------------- Error and memory ----------------------------------------------

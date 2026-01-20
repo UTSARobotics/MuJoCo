@@ -98,33 +98,34 @@ target_link_libraries(derivative mujoco::mujoco)
 target_link_libraries(testspeed mujoco::mujoco)
 target_link_libraries(testxml mujoco::mujoco)
 
-# Build samples that require GLFW.
+# Build samples that require GLFW (only when rendering is enabled).
+if(MUJOCO_BUILD_RENDERING)
+  add_executable(basic basic.cc)
+  target_compile_options(basic PUBLIC ${MUJOCO_SAMPLE_COMPILE_OPTIONS})
+  target_link_libraries(
+    basic
+    mujoco::mujoco
+    glfw
+    Threads::Threads
+  )
+  set_target_properties(basic PROPERTIES LINK_FLAGS "${MUJOCO_SAMPLE_LINK_OPTIONS}")
 
-add_executable(basic basic.cc)
-target_compile_options(basic PUBLIC ${MUJOCO_SAMPLE_COMPILE_OPTIONS})
-target_link_libraries(
-  basic
-  mujoco::mujoco
-  glfw
-  Threads::Threads
-)
-set_target_properties(basic PROPERTIES LINK_FLAGS "${MUJOCO_SAMPLE_LINK_OPTIONS}")
+  add_executable(record record.cc array_safety.h)
+  target_compile_options(record PUBLIC ${MUJOCO_SAMPLE_COMPILE_OPTIONS})
+  target_link_libraries(
+    record
+    mujoco::mujoco
+    glfw
+    Threads::Threads
+  )
+  set_target_properties(record PROPERTIES LINK_FLAGS "${MUJOCO_SAMPLE_LINK_OPTIONS}")
+endif()
 
-add_executable(record record.cc array_safety.h)
-target_compile_options(record PUBLIC ${MUJOCO_SAMPLE_COMPILE_OPTIONS})
-target_link_libraries(
-  record
-  mujoco::mujoco
-  glfw
-  Threads::Threads
-)
-set_target_properties(record PROPERTIES LINK_FLAGS "${MUJOCO_SAMPLE_LINK_OPTIONS}")
-
-if(APPLE AND MUJOCO_BUILD_MACOS_FRAMEWORKS)
+if(APPLE AND MUJOCO_BUILD_MACOS_FRAMEWORKS AND MUJOCO_BUILD_RENDERING)
   embed_in_bundle(basic simulate)
+  embed_in_bundle(record simulate)
   embed_in_bundle(compile simulate)
   embed_in_bundle(derivative simulate)
-  embed_in_bundle(record simulate)
   embed_in_bundle(testspeed simulate)
   embed_in_bundle(testxml simulate)
 endif()
@@ -138,15 +139,21 @@ if(_INSTALL_SAMPLES)
 
   include(TargetAddRpath)
 
+  # Headless samples always installed
+  set(_HEADLESS_SAMPLES compile derivative testspeed testxml)
+
+  # GUI samples only when rendering is enabled
+  set(_GUI_SAMPLES)
+  if(MUJOCO_BUILD_RENDERING)
+    set(_GUI_SAMPLES basic record)
+  endif()
+
+  set(_ALL_SAMPLES ${_HEADLESS_SAMPLES} ${_GUI_SAMPLES})
+
   # Add support to RPATH for the samples.
   target_add_rpath(
     TARGETS
-    basic
-    compile
-    derivative
-    record
-    testspeed
-    testxml
+    ${_ALL_SAMPLES}
     INSTALL_DIRECTORY
     "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}"
     LIB_DIRS
@@ -156,12 +163,7 @@ if(_INSTALL_SAMPLES)
   )
 
   install(
-    TARGETS basic
-            compile
-            derivative
-            record
-            testspeed
-            testxml
+    TARGETS ${_ALL_SAMPLES}
     EXPORT ${PROJECT_NAME}
     RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT samples
     LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT samples
@@ -170,7 +172,7 @@ if(_INSTALL_SAMPLES)
     PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR} COMPONENT samples
   )
 
-  if(NOT MUJOCO_SAMPLES_USE_SYSTEM_GLFW)
+  if(MUJOCO_BUILD_RENDERING AND NOT MUJOCO_SAMPLES_USE_SYSTEM_GLFW)
     # We downloaded GLFW. Depending if it is a static or shared LIBRARY we might
     # need to install it.
     get_target_property(MJ_GLFW_LIBRARY_TYPE glfw TYPE)

@@ -8,8 +8,10 @@ Hopefully, we can de-bloat this software, improve performance for the cases we c
 - [x] Static lib output
 - [ ] Fix build system
 - [x] Vendor deps
-- [ ] Remove unnecessary parts
+- [x] Remove unnecessary parts (rendering now optional via `MUJOCO_BUILD_RENDERING`)
 - [ ] Port rendering to Vulkan
+- [ ] TODO: Build specialized MJCF XML parser (replacing tinyxml2) for smaller size and better error messages
+- [x] WASM support
 
 ## Parts of original README:
 

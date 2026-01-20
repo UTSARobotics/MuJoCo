@@ -70,49 +70,51 @@ if(WIN32)
   endif()
 endif()
 
-set(ABSL_PROPAGATE_CXX_STD ON)
+# Test dependencies - only build when tests are enabled
+if(MUJOCO_BUILD_TESTS)
+  set(ABSL_PROPAGATE_CXX_STD ON)
 
-# This specific version of Abseil does not have the following variable. We need to work with BUILD_TESTING
-set(BUILD_TESTING_OLD ${BUILD_TESTING})
-set(BUILD_TESTING
-    OFF
-    CACHE INTERNAL "Build tests."
-)
-
-set(ABSL_BUILD_TESTING OFF)
-add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/abseil" "${CMAKE_BINARY_DIR}/_deps/abseil")
-
-
-set(BUILD_TESTING
-    ${BUILD_TESTING_OLD}
-    CACHE BOOL "Build tests." FORCE
-)
-
-# Avoid linking errors on Windows by dynamically linking to the C runtime.
-set(gtest_force_shared_crt
-    ON
-    CACHE BOOL "" FORCE
-)
-
-add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/gtest" "${CMAKE_BINARY_DIR}/_deps/gtest")
-
-set(BENCHMARK_EXTRA_FETCH_ARGS "")
-if(WIN32 AND NOT MSVC)
-  set(BENCHMARK_EXTRA_FETCH_ARGS
-      PATCH_COMMAND
-      "sed"
-      "-i"
-      "-e"
-      "s/-std=c++11/-std=c++14/g"
-      "-e"
-      "s/HAVE_CXX_FLAG_STD_CXX11/HAVE_CXX_FLAG_STD_CXX14/g"
-      "${CMAKE_BINARY_DIR}/_deps/benchmark-src/CMakeLists.txt"
+  # This specific version of Abseil does not have the following variable. We need to work with BUILD_TESTING
+  set(BUILD_TESTING_OLD ${BUILD_TESTING})
+  set(BUILD_TESTING
+      OFF
+      CACHE INTERNAL "Build tests."
   )
+
+  set(ABSL_BUILD_TESTING OFF)
+  add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/abseil" "${CMAKE_BINARY_DIR}/_deps/abseil")
+
+  set(BUILD_TESTING
+      ${BUILD_TESTING_OLD}
+      CACHE BOOL "Build tests." FORCE
+  )
+
+  # Avoid linking errors on Windows by dynamically linking to the C runtime.
+  set(gtest_force_shared_crt
+      ON
+      CACHE BOOL "" FORCE
+  )
+
+  add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/gtest" "${CMAKE_BINARY_DIR}/_deps/gtest")
+
+  set(BENCHMARK_EXTRA_FETCH_ARGS "")
+  if(WIN32 AND NOT MSVC)
+    set(BENCHMARK_EXTRA_FETCH_ARGS
+        PATCH_COMMAND
+        "sed"
+        "-i"
+        "-e"
+        "s/-std=c++11/-std=c++14/g"
+        "-e"
+        "s/HAVE_CXX_FLAG_STD_CXX11/HAVE_CXX_FLAG_STD_CXX14/g"
+        "${CMAKE_BINARY_DIR}/_deps/benchmark-src/CMakeLists.txt"
+    )
+  endif()
+
+  set(BENCHMARK_ENABLE_TESTING OFF)
+
+  add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/benchmark" "${CMAKE_BINARY_DIR}/_deps/benchmark")
 endif()
-
-set(BENCHMARK_ENABLE_TESTING OFF)
-
-add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/benchmark" "${CMAKE_BINARY_DIR}/_deps/benchmark")
 
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/dependencies/eigen3" "${CMAKE_BINARY_DIR}/_deps/eigen3")
 

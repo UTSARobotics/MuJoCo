@@ -43,6 +43,7 @@ option(MUJOCO_BUILD_EXAMPLES "Build samples for MuJoCo" ON)
 option(MUJOCO_BUILD_SIMULATE "Build simulate library for MuJoCo" ON)
 option(MUJOCO_BUILD_TESTS "Build tests for MuJoCo" ON)
 option(MUJOCO_TEST_PYTHON_UTIL "Build and test utility libraries for Python bindings" OFF)
+option(MUJOCO_BUILD_RENDERING "Build OpenGL rendering and UI components" OFF)
 
 if(APPLE AND (MUJOCO_BUILD_EXAMPLES OR MUJOCO_BUILD_SIMULATE))
   enable_language(OBJC)
@@ -59,13 +60,18 @@ set(MUJOCO_HEADERS
     include/mujoco/mjmacro.h
     include/mujoco/mjmodel.h
     include/mujoco/mjplugin.h
-    include/mujoco/mjrender.h
     include/mujoco/mjtnum.h
-    include/mujoco/mjui.h
     include/mujoco/mjvisualize.h
     include/mujoco/mjxmacro.h
     include/mujoco/mujoco.h
 )
+
+if(MUJOCO_BUILD_RENDERING)
+  list(APPEND MUJOCO_HEADERS
+    include/mujoco/mjrender.h
+    include/mujoco/mjui.h
+  )
+endif()
 
 # Add metadata to mujoco.dll when building on Windows.
 if(WIN32)
@@ -131,18 +137,23 @@ add_subdirectory(src/engine)
 add_subdirectory(src/user)
 add_subdirectory(src/xml)
 
-# renderer:
-add_subdirectory(src/render)
-find_library(DL_LIBRARY dl) # (GLAD needs dlopen/dlsym)
-if(DL_LIBRARY)
-  target_link_libraries(mujoco PRIVATE ${DL_LIBRARY})
-endif()
+if(MUJOCO_BUILD_RENDERING)
+  # renderer:
+  add_subdirectory(src/render)
+  find_library(DL_LIBRARY dl) # (GLAD needs dlopen/dlsym)
+  if(DL_LIBRARY)
+    target_link_libraries(mujoco PRIVATE ${DL_LIBRARY})
+  endif()
 
-add_subdirectory(src/ui)
+  add_subdirectory(src/ui)
+endif()
 
 target_compile_definitions(mujoco PRIVATE _GNU_SOURCE CCD_STATIC_DEFINE MUJOCO_DLL_EXPORTS)
 if(MUJOCO_ENABLE_AVX_INTRINSICS)
   target_compile_definitions(mujoco PUBLIC mjUSEPLATFORMSIMD)
+endif()
+if(MUJOCO_BUILD_RENDERING)
+  target_compile_definitions(mujoco PUBLIC MUJOCO_BUILD_RENDERING)
 endif()
 
 target_compile_options(
@@ -219,7 +230,7 @@ add_subdirectory(model)
 # `simulate` defines a macro, embed_in_bundle, that's used by `sample`, so that
 # subdirectory needs to be added first.
 # TODO: Remove this order dependency.
-if(MUJOCO_BUILD_SIMULATE)
+if(MUJOCO_BUILD_RENDERING AND MUJOCO_BUILD_SIMULATE)
   add_subdirectory(simulate)
 endif()
 
@@ -281,4 +292,9 @@ if(NOT (APPLE AND MUJOCO_BUILD_MACOS_FRAMEWORKS))
     DESTINATION "${CMAKE_INSTALL_DATADIR}/mujoco"
     PATTERN "CMakeLists.txt" EXCLUDE
   )
+endif()
+
+# Build WASM test when using Emscripten
+if(EMSCRIPTEN)
+  add_subdirectory(wasm_test)
 endif()

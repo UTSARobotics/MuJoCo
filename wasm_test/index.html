@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MuJoCo WASM Test</title>
+    <style>
+        body {
+            font-family: monospace;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #1a1a2e;
+            color: #eee;
+        }
+        h1 { color: #4fc3f7; }
+        textarea {
+            width: 100%;
+            height: 300px;
+            font-family: monospace;
+            font-size: 12px;
+            background: #16213e;
+            color: #e8e8e8;
+            border: 1px solid #4fc3f7;
+            padding: 10px;
+        }
+        button {
+            background: #4fc3f7;
+            color: #1a1a2e;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px 5px 10px 0;
+        }
+        button:hover { background: #81d4fa; }
+        button:disabled { background: #666; cursor: not-allowed; }
+        #output {
+            background: #0f0f23;
+            padding: 15px;
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #333;
+        }
+        .error { color: #ff6b6b; }
+        .success { color: #69db7c; }
+        .info { color: #4fc3f7; }
+        .position { color: #ffd43b; }
+        #status { margin: 10px 0; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>MuJoCo WASM Test</h1>
+    <p>Enter a MuJoCo XML model with a body named "ball" to track its position during simulation.</p>
+
+    <div id="status" class="info">Loading WASM module...</div>
+
+    <textarea id="xmlInput"><!-- Simple ball drop test -->
+<mujoco model="BallDrop">
+    <option timestep="0.001" gravity="0 0 -9.81"/>
+
+    <worldbody>
+        <geom name="floor" type="plane" size="5 5 0.1" rgba="0.3 0.3 0.3 1"/>
+        <light pos="0 0 3" dir="0 0 -1"/>
+
+        <body name="ball" pos="0 0 2">
+            <freejoint/>
+            <geom type="sphere" size="0.1" rgba="1 0.3 0.3 1" mass="1"/>
+        </body>
+    </worldbody>
+</mujoco></textarea>
+
+    <div>
+        <button id="runBtn" onclick="runSimulation()" disabled>Run Simulation (1 second)</button>
+        <button id="resetBtn" onclick="resetOutput()" disabled>Clear Output</button>
+    </div>
+
+    <div id="output"></div>
+
+    <script>
+        let Module = null;
+        const output = document.getElementById('output');
+        const status = document.getElementById('status');
+        const runBtn = document.getElementById('runBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        function log(msg, className = '') {
+            const line = document.createElement('div');
+            line.className = className;
+            line.textContent = msg;
+            output.appendChild(line);
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function resetOutput() {
+            output.innerHTML = '';
+        }
+
+        // Position tracking data
+        let positions = [];
+
+        // Called from C when ball position changes
+        function onPositionUpdate(x, y, z, time) {
+            positions.push({ x, y, z, time });
+        }
+
+        async function runSimulation() {
+            if (!Module) {
+                log('Module not loaded!', 'error');
+                return;
+            }
+
+            resetOutput();
+            positions = [];
+            runBtn.disabled = true;
+
+            const xmlText = document.getElementById('xmlInput').value;
+            log('Initializing simulation...', 'info');
+
+            try {
+                // Allocate memory for XML string
+                const xmlBytes = new TextEncoder().encode(xmlText);
+                const xmlPtr = Module._malloc(xmlBytes.length + 1);
+                Module.HEAPU8.set(xmlBytes, xmlPtr);
+                Module.HEAPU8[xmlPtr + xmlBytes.length] = 0; // null terminator
+
+                // Initialize simulation
+                const initResult = Module._mj_initSimulation(xmlPtr, xmlBytes.length);
+                Module._free(xmlPtr);
+
+                if (initResult !== 0) {
+                    const errorPtr = Module._mj_getLastError();
+                    const error = Module.UTF8ToString(errorPtr);
+                    log(`Initialization failed (${initResult}): ${error}`, 'error');
+                    runBtn.disabled = false;
+                    return;
+                }
+
+                const ballId = Module._mj_getBallId();
+                const numBodies = Module._mj_getNumBodies();
+                log(`Model loaded successfully!`, 'success');
+                log(`Number of bodies: ${numBodies}`, 'info');
+
+                if (ballId >= 0) {
+                    log(`Found 'ball' body with ID: ${ballId}`, 'success');
+                } else {
+                    log(`Warning: 'ball' body not found - position tracking disabled`, 'error');
+                }
+
+                // Set up position callback
+                const callbackPtr = Module.addFunction(onPositionUpdate, 'vdddd');
+                Module._mj_setPositionCallback(callbackPtr);
+
+                // Run simulation: 1 second at 1ms timestep
+                log('Running simulation for 1 second (timestep: 1ms)...', 'info');
+                const startTime = performance.now();
+
+                const numSteps = Module._mj_runSimulation(1.0, 0.001);
+
+                const elapsed = performance.now() - startTime;
+                log(`Completed ${numSteps} steps in ${elapsed.toFixed(2)}ms`, 'success');
+
+                // Report final position
+                if (ballId >= 0) {
+                    const finalX = Module._mj_getBallX();
+                    const finalY = Module._mj_getBallY();
+                    const finalZ = Module._mj_getBallZ();
+                    const simTime = Module._mj_getSimTime();
+
+                    log(``, '');
+                    log(`=== Position Samples (every 100ms) ===`, 'info');
+
+                    // Show position samples every 100ms
+                    for (let i = 0; i < positions.length; i += 100) {
+                        const p = positions[i];
+                        log(`t=${p.time.toFixed(3)}s: x=${p.x.toFixed(4)}, y=${p.y.toFixed(4)}, z=${p.z.toFixed(4)}`, 'position');
+                    }
+
+                    log(``, '');
+                    log(`=== Final State ===`, 'info');
+                    log(`Simulation time: ${simTime.toFixed(3)}s`, 'info');
+                    log(`Final position: x=${finalX.toFixed(4)}, y=${finalY.toFixed(4)}, z=${finalZ.toFixed(4)}`, 'success');
+
+                    // Calculate expected drop height (physics check)
+                    // z = z0 - 0.5 * g * t^2 = 2 - 0.5 * 9.81 * 1^2 = 2 - 4.905 = -2.905 (but floor is at 0)
+                    log(``, '');
+                    log(`Physics check: Ball started at z=2.0, should drop ~4.9m in 1s (clamped by floor)`, 'info');
+                }
+
+                // Remove callback
+                Module.removeFunction(callbackPtr);
+
+                // Cleanup
+                Module._mj_cleanup();
+                log('Simulation cleaned up.', 'info');
+
+            } catch (e) {
+                log(`Error: ${e.message}`, 'error');
+                console.error(e);
+            }
+
+            runBtn.disabled = false;
+        }
+
+        // Load the WASM module
+        async function loadModule() {
+            try {
+                Module = await createMuJoCoModule({
+                    print: function(text) {
+                        console.log(text);
+                        log(text);
+                    },
+                    printErr: function(text) {
+                        console.error(text);
+                        log(text, 'error');
+                    }
+                });
+                status.textContent = 'WASM module loaded and ready!';
+                status.className = 'success';
+                runBtn.disabled = false;
+                resetBtn.disabled = false;
+                log('MuJoCo WASM module initialized.', 'success');
+            } catch (e) {
+                status.textContent = 'Failed to load WASM module: ' + e.message;
+                status.className = 'error';
+                log('Failed to load module: ' + e.message, 'error');
+            }
+        }
+    </script>
+    <script src="mujoco_wasm.js" onload="loadModule()"></script>
+</body>
+</html>

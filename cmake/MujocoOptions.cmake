@@ -60,18 +60,33 @@ elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID MATCHES "Cl
   add_compile_options(-fdata-sections -ffunction-sections)
 endif()
 
-# We default to shared library.
-set(BUILD_SHARED_LIBS
-    ON
-    CACHE BOOL "Build Mujoco as shared library."
-)
-
-option(MUJOCO_ENABLE_AVX "Build binaries that require AVX instructions, if possible." ON)
-option(MUJOCO_ENABLE_AVX_INTRINSICS "Make use of hand-written AVX intrinsics, if possible." ON)
+# Emscripten (WebAssembly) specific settings
+if(EMSCRIPTEN)
+  message(STATUS "Building for Emscripten/WebAssembly")
+  # Force static library for WASM
+  set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build Mujoco as shared library." FORCE)
+  # Disable AVX for WASM
+  set(MUJOCO_ENABLE_AVX OFF CACHE BOOL "Build binaries that require AVX instructions, if possible." FORCE)
+  set(MUJOCO_ENABLE_AVX_INTRINSICS OFF CACHE BOOL "Make use of hand-written AVX intrinsics, if possible." FORCE)
+  # Use -Oz for size optimization
+  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Oz")
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Oz")
+  # Disable threading for basic WASM build (can be enabled with -pthread if needed)
+  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DMUJOCO_WASM")
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -DMUJOCO_WASM")
+else()
+  # We default to shared library for non-WASM builds.
+  set(BUILD_SHARED_LIBS
+      ON
+      CACHE BOOL "Build Mujoco as shared library."
+  )
+  option(MUJOCO_ENABLE_AVX "Build binaries that require AVX instructions, if possible." ON)
+  option(MUJOCO_ENABLE_AVX_INTRINSICS "Make use of hand-written AVX intrinsics, if possible." ON)
+endif()
 option(MUJOCO_ENABLE_RPATH "Enable RPath support when installing Mujoco." ON)
 mark_as_advanced(MUJOCO_ENABLE_RPATH)
 
-if(MUJOCO_ENABLE_AVX)
+if(MUJOCO_ENABLE_AVX AND NOT EMSCRIPTEN)
   include(CheckAvxSupport)
   get_avx_compile_options(AVX_COMPILE_OPTIONS)
 else()
